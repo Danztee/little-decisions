@@ -57,6 +57,10 @@ form.addEventListener('submit', (event) => {
     message.textContent = 'Type an option first.';
     return;
   }
+  if (options.some((option) => option.toLocaleLowerCase() === value.toLocaleLowerCase())) {
+    message.textContent = 'That option is already on your list.';
+    return;
+  }
   options.push(value);
   save();
   input.value = '';
