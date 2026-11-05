@@ -6,7 +6,25 @@ const message = document.querySelector('#message');
 const choice = document.querySelector('#choice');
 const pick = document.querySelector('#pick');
 
-let options = ['Get a coffee', 'Go for a walk', 'Try somewhere new'];
+const storageKey = 'little-decisions-options';
+const defaults = ['Get a coffee', 'Go for a walk', 'Try somewhere new'];
+let options = defaults.slice();
+try {
+  const saved = JSON.parse(localStorage.getItem(storageKey));
+  if (Array.isArray(saved) && saved.every((item) => typeof item === 'string')) {
+    options = saved;
+  }
+} catch {
+  // Storage can be unavailable; the picker still works for this session.
+}
+
+function save() {
+  try {
+    localStorage.setItem(storageKey, JSON.stringify(options));
+  } catch {
+    // Keep the current session usable when storage is blocked.
+  }
+}
 
 function render() {
   list.replaceChildren();
@@ -22,6 +40,7 @@ function render() {
     remove.setAttribute('aria-label', `Remove ${option}`);
     remove.addEventListener('click', () => {
       options.splice(index, 1);
+      save();
       choice.textContent = 'Anyone’s guess';
       render();
     });
@@ -39,6 +58,7 @@ form.addEventListener('submit', (event) => {
     return;
   }
   options.push(value);
+  save();
   input.value = '';
   message.textContent = '';
   render();
