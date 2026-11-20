@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#eee9ff">
+  <meta name="description" content="Find a small, surprising thing to do with the time and energy you have.">
+  <title>Odd Hours · Little Decisions</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="odd-hours.css">
+  <script src="odd-hours.js" defer></script>
+</head>
+<body>
+  <main class="page odd-page">
+    <header class="top">
+      <a class="brand" href="./">✳ Little Decisions</a>
+      <a class="back-link" href="./">Back to your options</a>
+    </header>
+
+    <section class="intro odd-intro">
+      <p class="eyebrow">Odd Hours</p>
+      <h1>Make a little<br><em>room for weird.</em></h1>
+      <p>Pick the time you have and the energy you’re bringing. We’ll find a tiny adventure that fits.</p>
+    </section>
+
+    <section class="adventure-layout" aria-label="Tiny adventure picker">
+      <div class="adventure-controls">
+        <fieldset class="filter-group" aria-describedby="time-help">
+          <legend>How much time?</legend>
+          <p id="time-help" class="filter-hint">Choose your window.</p>
+          <div class="filter-options" id="time-options">
+            <button class="filter-button" type="button" data-time="10" aria-pressed="false">10 min</button>
+            <button class="filter-button" type="button" data-time="25" aria-pressed="true">25 min</button>
+            <button class="filter-button" type="button" data-time="45" aria-pressed="false">45 min</button>
+          </div>
+        </fieldset>
+
+        <fieldset class="filter-group" aria-describedby="energy-help">
+          <legend>What’s your energy?</legend>
+          <p id="energy-help" class="filter-hint">No need to overthink it.</p>
+          <div class="filter-options" id="energy-options">
+            <button class="filter-button" type="button" data-energy="1" aria-pressed="false">Low key</button>
+            <button class="filter-button" type="button" data-energy="2" aria-pressed="true">Steady</button>
+            <button class="filter-button" type="button" data-energy="3" aria-pressed="false">Buzzy</button>
+          </div>
+        </fieldset>
+
+        <button id="pick-adventure" class="pick adventure-pick" type="button">Find me an adventure <span aria-hidden="true">↗</span></button>
+      </div>
+
+      <article id="adventure-result" class="adventure-result" aria-live="polite" aria-atomic="true">
+        <span class="result-mark" aria-hidden="true">✳</span>
+        <p class="result-label">A small adventure</p>
+        <h2 id="adventure-title">A good hour can start anywhere.</h2>
+        <p id="adventure-description" class="adventure-description">Set your filters and see what finds you.</p>
+        <div id="adventure-meta" class="adventure-meta" hidden></div>
+        <div class="result-actions">
+          <button id="save-adventure" class="text-button" type="button" hidden>Save this</button>
+          <button id="another-adventure" class="text-button" type="button" hidden>Another one</button>
+        </div>
+      </article>
+    </section>
+
+    <section class="saved-section" aria-labelledby="saved-heading">
+      <div class="section-heading"><h2 id="saved-heading">Keep for later</h2><span id="saved-count">0 saved</span></div>
+      <p id="saved-empty" class="filter-hint">Your saved adventures will land here.</p>
+      <ul id="saved-adventures" class="saved-list" aria-label="Saved adventures"></ul>
+    </section>
+
+    <p id="adventure-status" class="sr-only" role="status"></p>
+    <footer>Made for the small stuff. Big decisions are still yours.</footer>
+  </main>
+</body>
+</html>
