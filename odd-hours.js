@@ -4,6 +4,7 @@ const title = document.querySelector('#adventure-title');
 const description = document.querySelector('#adventure-description');
 const meta = document.querySelector('#adventure-meta');
 const status = document.querySelector('#adventure-status');
+const timeOptions = document.querySelector('#time-options');
 
 const adventures = [
   { id: 'room-postcard', title: 'Write a postcard to the room', description: 'Imagine this room is a place you’ll never visit again. Write it a four-line postcard.', minutes: 10, energy: 1 },
@@ -21,6 +22,7 @@ const adventures = [
 ];
 
 let currentAdventure = null;
+let selectedTime = 25;
 
 function showAdventure(adventure) {
   currentAdventure = adventure;
@@ -40,9 +42,20 @@ function showAdventure(adventure) {
 }
 
 function pickAdventure() {
-  const adventure = adventures[Math.floor(Math.random() * adventures.length)];
+  const matching = adventures.filter((adventure) => adventure.minutes <= selectedTime);
+  const adventure = matching[Math.floor(Math.random() * matching.length)];
   showAdventure(adventure);
 }
+
+timeOptions.addEventListener('click', (event) => {
+  const button = event.target.closest('[data-time]');
+  if (!button) return;
+
+  selectedTime = Number(button.dataset.time);
+  timeOptions.querySelectorAll('[data-time]').forEach((option) => {
+    option.setAttribute('aria-pressed', String(option === button));
+  });
+});
 
 pickButton.addEventListener('click', pickAdventure);
 anotherButton.addEventListener('click', pickAdventure);
