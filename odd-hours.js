@@ -5,6 +5,7 @@ const description = document.querySelector('#adventure-description');
 const meta = document.querySelector('#adventure-meta');
 const status = document.querySelector('#adventure-status');
 const timeOptions = document.querySelector('#time-options');
+const energyOptions = document.querySelector('#energy-options');
 
 const adventures = [
   { id: 'room-postcard', title: 'Write a postcard to the room', description: 'Imagine this room is a place you’ll never visit again. Write it a four-line postcard.', minutes: 10, energy: 1 },
@@ -23,6 +24,7 @@ const adventures = [
 
 let currentAdventure = null;
 let selectedTime = 25;
+let selectedEnergy = 2;
 
 function showAdventure(adventure) {
   currentAdventure = adventure;
@@ -42,8 +44,19 @@ function showAdventure(adventure) {
 }
 
 function pickAdventure() {
-  const matching = adventures.filter((adventure) => adventure.minutes <= selectedTime);
-  const adventure = matching[Math.floor(Math.random() * matching.length)];
+  const matching = adventures.filter((adventure) => adventure.minutes <= selectedTime && adventure.energy <= selectedEnergy);
+  if (matching.length === 0) {
+    title.textContent = 'Nothing fits that combination yet.';
+    description.textContent = 'Try a longer window or a little more energy.';
+    meta.hidden = true;
+    anotherButton.hidden = true;
+    status.textContent = 'No adventures match those filters.';
+    return;
+  }
+
+  const alternatives = matching.filter((adventure) => adventure.id !== currentAdventure?.id);
+  const choices = alternatives.length > 0 ? alternatives : matching;
+  const adventure = choices[Math.floor(Math.random() * choices.length)];
   showAdventure(adventure);
 }
 
@@ -53,6 +66,16 @@ timeOptions.addEventListener('click', (event) => {
 
   selectedTime = Number(button.dataset.time);
   timeOptions.querySelectorAll('[data-time]').forEach((option) => {
+    option.setAttribute('aria-pressed', String(option === button));
+  });
+});
+
+energyOptions.addEventListener('click', (event) => {
+  const button = event.target.closest('[data-energy]');
+  if (!button) return;
+
+  selectedEnergy = Number(button.dataset.energy);
+  energyOptions.querySelectorAll('[data-energy]').forEach((option) => {
     option.setAttribute('aria-pressed', String(option === button));
   });
 });
