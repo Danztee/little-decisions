@@ -6,6 +6,10 @@ const meta = document.querySelector('#adventure-meta');
 const status = document.querySelector('#adventure-status');
 const timeOptions = document.querySelector('#time-options');
 const energyOptions = document.querySelector('#energy-options');
+const saveButton = document.querySelector('#save-adventure');
+const savedList = document.querySelector('#saved-adventures');
+const savedCount = document.querySelector('#saved-count');
+const savedEmpty = document.querySelector('#saved-empty');
 
 const adventures = [
   { id: 'room-postcard', title: 'Write a postcard to the room', description: 'Imagine this room is a place you’ll never visit again. Write it a four-line postcard.', minutes: 10, energy: 1 },
@@ -22,9 +26,20 @@ const adventures = [
   { id: 'recommendation-quest', title: 'Ask a local shop for a recommendation', description: 'Visit somewhere nearby and ask what people often overlook. Follow the suggestion if it feels right.', minutes: 45, energy: 3 },
 ];
 
+const savedStorageKey = 'little-decisions-odd-hours-saved-v1';
 let currentAdventure = null;
 let selectedTime = 25;
 let selectedEnergy = 2;
+let savedIds = [];
+
+try {
+  const stored = JSON.parse(localStorage.getItem(savedStorageKey));
+  if (Array.isArray(stored)) {
+    savedIds = stored.filter((id) => typeof id === 'string' && adventures.some((adventure) => adventure.id === id));
+  }
+} catch {
+  // Favorites still work for this session when browser storage is unavailable.
+}
 
 function showAdventure(adventure) {
   currentAdventure = adventure;
@@ -39,8 +54,50 @@ function showAdventure(adventure) {
   meta.append(time, energy);
   meta.hidden = false;
 
+  saveButton.hidden = false;
+  saveButton.textContent = savedIds.includes(adventure.id) ? 'Saved' : 'Save this';
+  saveButton.setAttribute('aria-pressed', String(savedIds.includes(adventure.id)));
   anotherButton.hidden = false;
   status.textContent = `Your adventure: ${adventure.title}`;
+}
+
+function saveFavorites() {
+  try {
+    localStorage.setItem(savedStorageKey, JSON.stringify(savedIds));
+  } catch {
+    // Keep the saved list for this session when browser storage is unavailable.
+  }
+}
+
+function renderSaved() {
+  const saved = savedIds.map((id) => adventures.find((adventure) => adventure.id === id)).filter(Boolean);
+  savedList.replaceChildren();
+  savedEmpty.hidden = saved.length > 0;
+  savedCount.textContent = `${saved.length} ${saved.length === 1 ? 'saved' : 'saved'}`;
+
+  saved.forEach((adventure) => {
+    const item = document.createElement('li');
+    item.className = 'saved-item';
+    const name = document.createElement('span');
+    name.textContent = adventure.title;
+    const time = document.createElement('small');
+    time.textContent = `${adventure.minutes} min`;
+    const remove = document.createElement('button');
+    remove.type = 'button';
+    remove.textContent = 'Remove';
+    remove.setAttribute('aria-label', `Remove ${adventure.title} from saved adventures`);
+    remove.addEventListener('click', () => {
+      savedIds = savedIds.filter((id) => id !== adventure.id);
+      saveFavorites();
+      renderSaved();
+      if (currentAdventure?.id === adventure.id) {
+        saveButton.textContent = 'Save this';
+        saveButton.setAttribute('aria-pressed', 'false');
+      }
+    });
+    item.append(name, time, remove);
+    savedList.append(item);
+  });
 }
 
 function pickAdventure() {
@@ -82,3 +139,14 @@ energyOptions.addEventListener('click', (event) => {
 
 pickButton.addEventListener('click', pickAdventure);
 anotherButton.addEventListener('click', pickAdventure);
+saveButton.addEventListener('click', () => {
+  if (!currentAdventure || savedIds.includes(currentAdventure.id)) return;
+  savedIds = [...savedIds, currentAdventure.id];
+  saveFavorites();
+  renderSaved();
+  saveButton.textContent = 'Saved';
+  saveButton.setAttribute('aria-pressed', 'true');
+  status.textContent = `Saved ${currentAdventure.title}`;
+});
+
+renderSaved();
