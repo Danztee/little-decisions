@@ -15,13 +15,22 @@ const adventures = [
   { id: 'room-postcard', title: 'Write a postcard to the room', description: 'Imagine this room is a place you’ll never visit again. Write it a four-line postcard.', minutes: 10, energy: 1 },
   { id: 'object-awards', title: 'Give three objects tiny awards', description: 'Pick nearby objects and invent a category each one could win. The more specific, the better.', minutes: 10, energy: 1 },
   { id: 'window-museum', title: 'Make a window museum', description: 'Choose five things you can see from where you are. Give each one a title and a dramatic backstory.', minutes: 10, energy: 1 },
+  { id: 'receipt-poem', title: 'Turn a receipt into a poem', description: 'Use the first five words you spot on a receipt or label as the start of a very short poem.', minutes: 10, energy: 1 },
+  { id: 'spoon-sketch', title: 'Draw a spoon without lifting your pen', description: 'Find a spoon, set a ten-minute timer, and try to draw it in one continuous line.', minutes: 10, energy: 1 },
+  { id: 'tiny-weather', title: 'Make a tiny weather report', description: 'Describe the weather where you are as if it were breaking news for a town of one.', minutes: 10, energy: 1 },
   { id: 'paper-city', title: 'Build a paper city', description: 'Fold or sketch a little neighborhood for an imaginary creature. Give it one excellent café.', minutes: 25, energy: 1 },
   { id: 'fictional-elevator', title: 'Make a playlist for a fictional elevator', description: 'Pick three songs for the lift in a very dramatic hotel. Decide what happens on the top floor.', minutes: 25, energy: 1 },
+  { id: 'tea-tasting', title: 'Host a one-cup tasting', description: 'Make a drink you already have and notice three things about it: smell, temperature, and finish.', minutes: 25, energy: 1 },
   { id: 'one-corner-stage', title: 'Turn a corner into a stage', description: 'Choose a small corner, set one prop, and perform a two-minute scene for an audience of one.', minutes: 25, energy: 2 },
   { id: 'color-walk', title: 'Follow one color outside', description: 'Choose a color before you leave. Notice where it appears on a short walk, then name the route.', minutes: 25, energy: 2 },
   { id: 'five-photo-museum', title: 'Curate a five-photo museum', description: 'Photograph five ordinary things that look like they belong in an exhibition. Write the museum label.', minutes: 25, energy: 2 },
+  { id: 'sound-postcard', title: 'Record a sound postcard', description: 'Capture three sounds from where you are. Give the recording a title that belongs on an album.', minutes: 25, energy: 2 },
+  { id: 'new-street', title: 'Take a new street home', description: 'Pick a familiar destination and let one unfamiliar turn change the route. Notice one detail to remember.', minutes: 25, energy: 3 },
   { id: 'tiny-field-guide', title: 'Write a field guide to your street', description: 'Describe three local details as if they were rare wildlife. Include their call, habitat, and habits.', minutes: 45, energy: 1 },
+  { id: 'local-almanac', title: 'Start a local almanac', description: 'Write down what is blooming, growing, selling, or sounding different this week where you live.', minutes: 45, energy: 1 },
   { id: 'memory-map', title: 'Draw a map from memory', description: 'Sketch a familiar route without checking a map. Add landmarks that only you would include.', minutes: 45, energy: 2 },
+  { id: 'pocket-nature', title: 'Make a pocket nature list', description: 'Take a slow walk and note five small signs of nature. Give each one a generous amount of attention.', minutes: 45, energy: 2 },
+  { id: 'neighborhood-colors', title: 'Collect a neighborhood palette', description: 'Walk for a while and collect five colors you see. Name the palette after the day you found it.', minutes: 45, energy: 2 },
   { id: 'unfamiliar-spice', title: 'Cook with one unfamiliar spice', description: 'Pick a spice you rarely use and let it lead a small snack. Give the result a restaurant name.', minutes: 45, energy: 3 },
   { id: 'recommendation-quest', title: 'Ask a local shop for a recommendation', description: 'Visit somewhere nearby and ask what people often overlook. Follow the suggestion if it feels right.', minutes: 45, energy: 3 },
 ];
@@ -73,7 +82,7 @@ function renderSaved() {
   const saved = savedIds.map((id) => adventures.find((adventure) => adventure.id === id)).filter(Boolean);
   savedList.replaceChildren();
   savedEmpty.hidden = saved.length > 0;
-  savedCount.textContent = `${saved.length} ${saved.length === 1 ? 'saved' : 'saved'}`;
+  savedCount.textContent = `${saved.length} saved`;
 
   saved.forEach((adventure) => {
     const item = document.createElement('li');
@@ -103,9 +112,11 @@ function renderSaved() {
 function pickAdventure() {
   const matching = adventures.filter((adventure) => adventure.minutes <= selectedTime && adventure.energy <= selectedEnergy);
   if (matching.length === 0) {
+    currentAdventure = null;
     title.textContent = 'Nothing fits that combination yet.';
     description.textContent = 'Try a longer window or a little more energy.';
     meta.hidden = true;
+    saveButton.hidden = true;
     anotherButton.hidden = true;
     status.textContent = 'No adventures match those filters.';
     return;
