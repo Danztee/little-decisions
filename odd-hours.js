@@ -44,7 +44,7 @@ let savedIds = [];
 try {
   const stored = JSON.parse(localStorage.getItem(savedStorageKey));
   if (Array.isArray(stored)) {
-    savedIds = stored.filter((id) => typeof id === 'string' && adventures.some((adventure) => adventure.id === id));
+    savedIds = [...new Set(stored.filter((id) => typeof id === 'string' && adventures.some((adventure) => adventure.id === id)))];
   }
 } catch {
   // Favorites still work for this session when browser storage is unavailable.
@@ -91,6 +91,14 @@ function renderSaved() {
     name.textContent = adventure.title;
     const time = document.createElement('small');
     time.textContent = `${adventure.minutes} min`;
+    const pick = document.createElement('button');
+    pick.type = 'button';
+    pick.textContent = 'Pick';
+    pick.setAttribute('aria-label', `Show ${adventure.title}`);
+    pick.addEventListener('click', () => {
+      showAdventure(adventure);
+      status.textContent = `Your saved adventure: ${adventure.title}`;
+    });
     const remove = document.createElement('button');
     remove.type = 'button';
     remove.textContent = 'Remove';
@@ -103,8 +111,9 @@ function renderSaved() {
         saveButton.textContent = 'Save this';
         saveButton.setAttribute('aria-pressed', 'false');
       }
+      status.textContent = `Removed ${adventure.title} from saved adventures`;
     });
-    item.append(name, time, remove);
+    item.append(name, time, pick, remove);
     savedList.append(item);
   });
 }
@@ -136,6 +145,7 @@ timeOptions.addEventListener('click', (event) => {
   timeOptions.querySelectorAll('[data-time]').forEach((option) => {
     option.setAttribute('aria-pressed', String(option === button));
   });
+  status.textContent = `Time set to ${selectedTime} minutes`;
 });
 
 energyOptions.addEventListener('click', (event) => {
@@ -146,6 +156,7 @@ energyOptions.addEventListener('click', (event) => {
   energyOptions.querySelectorAll('[data-energy]').forEach((option) => {
     option.setAttribute('aria-pressed', String(option === button));
   });
+  status.textContent = `Energy set to ${button.textContent}`;
 });
 
 pickButton.addEventListener('click', pickAdventure);
